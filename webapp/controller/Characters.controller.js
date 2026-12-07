@@ -5,12 +5,15 @@ sap.ui.define([
 ], function (Controller, JSONModel, formatter) {
 	"use strict";
 
+	var CPI_BASE_URL = "";
+	var CPI_AUTH_HEADER = "";
+
 	return Controller.extend("hogwarts.controller.Characters", {
 		formatter: formatter,
 
 		onInit: function () {
 			this._oState = new JSONModel({
-				houses: [],
+				houses: ["Gryffindor", "Slytherin", "Hufflepuff", "Ravenclaw"],
 				characters: [],
 				page: 1,
 				pageSize: "20",
@@ -23,18 +26,7 @@ sap.ui.define([
 			});
 			this.getView().setModel(this._oState, "view");
 
-			this._loadMeta();
 			this._loadCharacters();
-		},
-
-		_loadMeta: function () {
-			var that = this;
-			fetch("/api/meta")
-				.then(function (r) { return r.json(); })
-				.then(function (meta) {
-					that._oState.setProperty("/houses", meta.houses || []);
-				})
-				.catch(function () {});
 		},
 
 		_loadCharacters: function () {
@@ -51,7 +43,8 @@ sap.ui.define([
 			oList.setBusy(true);
 
 			var that = this;
-			fetch("/api/characters?" + params.toString())
+			var oHeaders = CPI_AUTH_HEADER ? { Authorization: CPI_AUTH_HEADER } : {};
+			fetch(CPI_BASE_URL + "/http/characters?" + params.toString(), { headers: oHeaders })
 				.then(function (r) { return r.json(); })
 				.then(function (res) {
 					that._oState.setProperty("/characters", res.data || []);
@@ -119,7 +112,9 @@ sap.ui.define([
 
 		onCharacterPress: function (oEvent) {
 			var oCtx = oEvent.getSource().getBindingContext("view");
+			var oCharacter = oCtx.getObject() || {};
 			var sId = oCtx.getProperty("id") || oCtx.getProperty("slug");
+			this.getOwnerComponent().setModel(new JSONModel(oCharacter), "selectedCharacter");
 			this.getOwnerComponent().getRouter().navTo("profile", {
 				characterId: encodeURIComponent(sId)
 			});

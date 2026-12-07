@@ -6,6 +6,9 @@ sap.ui.define([
 ], function (Controller, JSONModel, History, formatter) {
 	"use strict";
 
+	var CPI_BASE_URL = "";
+	var CPI_AUTH_HEADER = "";
+
 	return Controller.extend("hogwarts.controller.Profile", {
 		formatter: formatter,
 
@@ -31,18 +34,9 @@ sap.ui.define([
 		},
 
 		_loadCharacter: function (sId) {
-			var oPage = this.byId("profilePage");
-			oPage.setBusy(true);
-			var that = this;
-			fetch("/api/characters/" + sId)
-				.then(function (r) { return r.json(); })
-				.then(function (res) {
-					that._oState.setProperty("/character", res.data || {});
-				})
-				.catch(function (err) {
-					console.error("Failed to load character", err);
-				})
-				.finally(function () { oPage.setBusy(false); });
+			var oSelectedModel = this.getOwnerComponent().getModel("selectedCharacter");
+			var oCharacter = oSelectedModel ? oSelectedModel.getData() : {};
+			this._oState.setProperty("/character", oCharacter || {});
 		},
 
 		_loadBooks: function (sId) {
@@ -52,7 +46,8 @@ sap.ui.define([
 			this._oState.setProperty("/booksMessage", "");
 			this._oState.setProperty("/booksBusy", true);
 
-			fetch("/api/characters/" + sId + "/books")
+			var oHeaders = CPI_AUTH_HEADER ? { Authorization: CPI_AUTH_HEADER } : {};
+			fetch(CPI_BASE_URL + "/http/characters/" + sId + "/books", { headers: oHeaders })
 				.then(function (r) {
 					return r.json().then(function (body) { return { ok: r.ok, body: body }; });
 				})

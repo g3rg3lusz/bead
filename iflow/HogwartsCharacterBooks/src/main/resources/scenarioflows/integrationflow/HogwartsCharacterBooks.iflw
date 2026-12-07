@@ -18,6 +18,7 @@
         <ifl:property><key>ComponentType</key><value>HTTPS</value></ifl:property>
         <ifl:property><key>urlPath</key><value>{{SENDER_PATH}}</value></ifl:property>
         <ifl:property><key>Method</key><value>GET</value></ifl:property>
+        <ifl:property><key>xsrfProtection</key><value>false</value></ifl:property>
       </bpmn2:extensionElements>
     </bpmn2:messageFlow>
 
