@@ -1,0 +1,95 @@
+<mvc:View
+	controllerName="hogwarts.controller.Profile"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns="sap.m"
+	xmlns:f="sap.f"
+	xmlns:grid="sap.ui.layout.cssgrid"
+	xmlns:form="sap.ui.layout.form"
+	xmlns:core="sap.ui.core">
+
+	<Page
+		id="profilePage"
+		title="{i18n>profileTitle}"
+		showNavButton="true"
+		navButtonPress=".onBack">
+		<content>
+			<!-- Character header -->
+			<ObjectHeader
+				id="charHeader"
+				title="{view>/character/name}"
+				icon="{path: 'view>/character/image', formatter: '.formatter.imageOrDefault'}"
+				iconDensityAware="false"
+				responsive="true">
+				<statuses>
+					<ObjectStatus
+						text="{path: 'view>/character/house', formatter: '.formatter.orDash'}"
+						state="{path: 'view>/character/house', formatter: '.formatter.houseState'}"/>
+				</statuses>
+			</ObjectHeader>
+
+			<!-- Character details -->
+			<Panel headerText="{i18n>profileTitle}" class="sapUiResponsiveMargin" width="auto">
+				<form:SimpleForm editable="false" layout="ResponsiveGridLayout" columnsM="2" labelSpanM="4">
+					<Label text="{i18n>house}"/>
+					<Text text="{path: 'view>/character/house', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>species}"/>
+					<Text text="{path: 'view>/character/species', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>bloodStatus}"/>
+					<Text text="{path: 'view>/character/blood_status', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>gender}"/>
+					<Text text="{path: 'view>/character/gender', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>patronus}"/>
+					<Text text="{path: 'view>/character/patronus', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>eyeColor}"/>
+					<Text text="{path: 'view>/character/eye_color', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>hairColor}"/>
+					<Text text="{path: 'view>/character/hair_color', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>nationality}"/>
+					<Text text="{path: 'view>/character/nationality', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>born}"/>
+					<Text text="{path: 'view>/character/born', formatter: '.formatter.orDash'}"/>
+					<Label text="{i18n>wiki}"/>
+					<Link text="{view>/character/wiki}" href="{view>/character/wiki}" target="_blank"/>
+				</form:SimpleForm>
+			</Panel>
+
+			<!-- Book appearances (Gemini -> Hogwarts /books) -->
+			<Panel headerText="{i18n>booksTitle}" class="sapUiResponsiveMargin" width="auto">
+				<MessageStrip
+					visible="{view>/booksError}"
+					text="{view>/booksMessage}"
+					type="Warning"
+					showIcon="true"
+					class="sapUiSmallMarginBottom"/>
+
+				<f:GridList
+					id="booksList"
+					items="{view>/books}"
+					busy="{view>/booksBusy}"
+					busyIndicatorDelay="0"
+					visible="{= !${view>/booksError} }">
+					<f:noData>
+						<Text text="{i18n>booksEmpty}" class="sapUiMediumMargin"/>
+					</f:noData>
+					<f:customLayout>
+						<grid:GridBoxLayout boxMinWidth="16rem"/>
+					</f:customLayout>
+					<f:GridListItem>
+						<VBox class="sapUiSmallMargin">
+							<Image
+								src="{path: 'view>cover', formatter: '.formatter.imageOrDefault'}"
+								densityAware="false"
+								height="12rem"
+								width="8rem"
+								class="sapUiSmallMarginBottom"/>
+							<Title text="{view>title}" wrapping="true"/>
+							<Text text="{view>author}" class="sapUiTinyMarginTop"/>
+							<Text text="{path: 'view>release_date', formatter: '.formatter.orDash'}"/>
+							<Text text="{view>summary}" maxLines="5" class="sapUiSmallMarginTop"/>
+						</VBox>
+					</f:GridListItem>
+				</f:GridList>
+			</Panel>
+		</content>
+	</Page>
+</mvc:View>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+    xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:ifl="http:///com.sap.ifl.model/Ifl.xsd"
+    targetNamespace="http://www.sap.com/xi/XI">
+  <bpmn2:collaboration id="Collaboration_1" name="HogwartsCharacterBooks">
+    <bpmn2:documentation id="doc_coll">Assignment flow 4: Gemini decides which books a character appears in, then the Hogwarts API supplies the book data.</bpmn2:documentation>
+    <bpmn2:extensionElements/>
+
+    <bpmn2:participant id="Participant_Sender" ifl:type="EndpointSender" name="Frontend (SAPUI5)"/>
+    <bpmn2:participant id="Participant_Hogwarts" ifl:type="EndpointRecevier" name="Hogwarts API"/>
+    <bpmn2:participant id="Participant_Gemini" ifl:type="EndpointRecevier" name="Gemini API"/>
+    <bpmn2:participant id="Participant_Process" ifl:type="IntegrationProcess" name="Integration Process" processRef="Process_1"/>
+
+    <!-- Sender HTTPS adapter: GET /characters/{id}/books -->
+    <bpmn2:messageFlow id="MF_Sender" name="HTTPS" sourceRef="Participant_Sender" targetRef="StartEvent_1">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTPS</value></ifl:property>
+        <ifl:property><key>urlPath</key><value>{{SENDER_PATH}}</value></ifl:property>
+        <ifl:property><key>Method</key><value>GET</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+
+    <!-- Receiver 1: look up the character (name) by id -->
+    <bpmn2:messageFlow id="MF_Char" name="HTTP" sourceRef="ServiceTask_GetCharacter" targetRef="Participant_Hogwarts">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
+        <ifl:property><key>httpAddressWithoutQuery</key><value>{{HOGWARTS_BASE_URL}}/characters/${property.p_character_id}</value></ifl:property>
+        <ifl:property><key>httpRequestMethod</key><value>GET</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+
+    <!-- Receiver 2: Gemini generateContent -->
+    <bpmn2:messageFlow id="MF_Gemini" name="HTTP" sourceRef="ServiceTask_CallGemini" targetRef="Participant_Gemini">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
+        <ifl:property><key>httpAddressWithoutQuery</key><value>{{GEMINI_URL}}</value></ifl:property>
+        <ifl:property><key>httpRequestMethod</key><value>POST</value></ifl:property>
+        <ifl:property><key>httpHeaders</key><value>x-goog-api-key:{{GEMINI_API_KEY}}</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+
+    <!-- Receiver 3: fetch all books -->
+    <bpmn2:messageFlow id="MF_Books" name="HTTP" sourceRef="ServiceTask_GetBooks" targetRef="Participant_Hogwarts">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
+        <ifl:property><key>httpAddressWithoutQuery</key><value>{{HOGWARTS_BASE_URL}}/books</value></ifl:property>
+        <ifl:property><key>httpRequestMethod</key><value>GET</value></ifl:property>
+        <ifl:property><key>httpQuery</key><value>page=1&amp;page_size=100</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+  </bpmn2:collaboration>
+
+  <bpmn2:process id="Process_1" name="Integration Process">
+    <bpmn2:startEvent id="StartEvent_1" name="Start">
+      <bpmn2:outgoing>F0</bpmn2:outgoing>
+      <bpmn2:messageEventDefinition/>
+    </bpmn2:startEvent>
+
+    <!-- Content Modifier: extract character id from the URL path, set p_book_titles constant -->
+    <bpmn2:callActivity id="CM_Init" name="Init (id + book titles)">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Enricher</value></ifl:property>
+        <ifl:property><key>propertyTable</key><value>
+          &lt;row&gt;&lt;name&gt;p_character_id&lt;/name&gt;&lt;type&gt;expression&lt;/type&gt;&lt;value&gt;${header.CamelHttpPath.replaceAll('/characters/(.*)/books','$1')}&lt;/value&gt;&lt;/row&gt;
+          &lt;row&gt;&lt;name&gt;p_book_titles&lt;/name&gt;&lt;type&gt;constant&lt;/type&gt;&lt;value&gt;["Harry Potter and the Philosopher's Stone","Harry Potter and the Chamber of Secrets","Harry Potter and the Prisoner of Azkaban","Harry Potter and the Goblet of Fire","Harry Potter and the Order of the Phoenix","Harry Potter and the Half-Blood Prince","Harry Potter and the Deathly Hallows"]&lt;/value&gt;&lt;/row&gt;
+        </value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>F0</bpmn2:incoming>
+      <bpmn2:outgoing>F1</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:serviceTask id="ServiceTask_GetCharacter" name="Get Character (name)">
+      <bpmn2:extensionElements><ifl:property><key>activityType</key><value>ExternalCall</value></ifl:property></bpmn2:extensionElements>
+      <bpmn2:incoming>F1</bpmn2:incoming><bpmn2:outgoing>F2</bpmn2:outgoing>
+    </bpmn2:serviceTask>
+
+    <!-- Groovy: store character name in p_character_name -->
+    <bpmn2:callActivity id="Script_CharName" name="Store character name">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+        <ifl:property><key>script</key><value>storeCharacterName.groovy</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>F2</bpmn2:incoming><bpmn2:outgoing>F3</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:callActivity id="Script_BuildGemini" name="Build Gemini request">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+        <ifl:property><key>script</key><value>buildGeminiRequest.groovy</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>F3</bpmn2:incoming><bpmn2:outgoing>F4</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:serviceTask id="ServiceTask_CallGemini" name="Call Gemini">
+      <bpmn2:extensionElements><ifl:property><key>activityType</key><value>ExternalCall</value></ifl:property></bpmn2:extensionElements>
+      <bpmn2:incoming>F4</bpmn2:incoming><bpmn2:outgoing>F5</bpmn2:outgoing>
+    </bpmn2:serviceTask>
+
+    <bpmn2:callActivity id="Script_ParseTitles" name="Parse Gemini titles">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+        <ifl:property><key>script</key><value>parseGeminiTitles.groovy</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>F5</bpmn2:incoming><bpmn2:outgoing>F6</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:serviceTask id="ServiceTask_GetBooks" name="Get Books">
+      <bpmn2:extensionElements><ifl:property><key>activityType</key><value>ExternalCall</value></ifl:property></bpmn2:extensionElements>
+      <bpmn2:incoming>F6</bpmn2:incoming><bpmn2:outgoing>F7</bpmn2:outgoing>
+    </bpmn2:serviceTask>
+
+    <bpmn2:callActivity id="Script_MapBooks" name="Map titles to books">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+        <ifl:property><key>script</key><value>mapBooks.groovy</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>F7</bpmn2:incoming><bpmn2:outgoing>F8</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:endEvent id="EndEvent_1" name="End">
+      <bpmn2:incoming>F8</bpmn2:incoming>
+      <bpmn2:messageEventDefinition/>
+    </bpmn2:endEvent>
+
+    <bpmn2:sequenceFlow id="F0" sourceRef="StartEvent_1" targetRef="CM_Init"/>
+    <bpmn2:sequenceFlow id="F1" sourceRef="CM_Init" targetRef="ServiceTask_GetCharacter"/>
+    <bpmn2:sequenceFlow id="F2" sourceRef="ServiceTask_GetCharacter" targetRef="Script_CharName"/>
+    <bpmn2:sequenceFlow id="F3" sourceRef="Script_CharName" targetRef="Script_BuildGemini"/>
+    <bpmn2:sequenceFlow id="F4" sourceRef="Script_BuildGemini" targetRef="ServiceTask_CallGemini"/>
+    <bpmn2:sequenceFlow id="F5" sourceRef="ServiceTask_CallGemini" targetRef="Script_ParseTitles"/>
+    <bpmn2:sequenceFlow id="F6" sourceRef="Script_ParseTitles" targetRef="ServiceTask_GetBooks"/>
+    <bpmn2:sequenceFlow id="F7" sourceRef="ServiceTask_GetBooks" targetRef="Script_MapBooks"/>
+    <bpmn2:sequenceFlow id="F8" sourceRef="Script_MapBooks" targetRef="EndEvent_1"/>
+  </bpmn2:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape bpmnElement="Participant_Process" id="S_Process"><dc:Bounds height="220" width="1000" x="160" y="60"/></bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

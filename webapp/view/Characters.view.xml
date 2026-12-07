@@ -1,0 +1,79 @@
+<mvc:View
+	controllerName="hogwarts.controller.Characters"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core">
+
+	<Page id="charactersPage" title="{i18n>charactersTitle}">
+		<content>
+			<!-- Filter bar: search, multi-house filter, page size -->
+			<OverflowToolbar class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop">
+				<SearchField
+					id="searchField"
+					width="20rem"
+					placeholder="{i18n>searchPlaceholder}"
+					search=".onSearch"
+					liveChange=".onSearchLive"/>
+				<MultiComboBox
+					id="houseFilter"
+					width="22rem"
+					placeholder="{i18n>housesPlaceholder}"
+					items="{
+						path: 'view>/houses',
+						templateShareable: false
+					}"
+					selectionFinish=".onHouseFilterChange">
+					<core:Item key="{view>}" text="{view>}"/>
+				</MultiComboBox>
+				<ToolbarSpacer/>
+				<Label text="{i18n>pageSizeLabel}" labelFor="pageSizeSelect"/>
+				<Select id="pageSizeSelect" selectedKey="{view>/pageSize}" change=".onPageSizeChange">
+					<core:Item key="10" text="10"/>
+					<core:Item key="20" text="20"/>
+					<core:Item key="50" text="50"/>
+					<core:Item key="100" text="100"/>
+				</Select>
+			</OverflowToolbar>
+
+			<!-- Character list -->
+			<List
+				id="characterList"
+				items="{view>/characters}"
+				noDataText="{i18n>noCharacters}"
+				busyIndicatorDelay="0"
+				growing="false">
+				<StandardListItem
+					type="Navigation"
+					press=".onCharacterPress"
+					title="{view>name}"
+					description="{path: 'view>species', formatter: '.formatter.orDash'}"
+					icon="{path: 'view>image', formatter: '.formatter.imageOrDefault'}"
+					iconDensityAware="false"
+					info="{path: 'view>house', formatter: '.formatter.orDash'}"
+					infoState="{path: 'view>house', formatter: '.formatter.houseState'}"/>
+			</List>
+		</content>
+
+		<!-- Pagination footer -->
+		<footer>
+			<OverflowToolbar>
+				<Text text="{view>/totalText}"/>
+				<ToolbarSpacer/>
+				<Button
+					icon="sap-icon://navigation-left-arrow"
+					text="{i18n>previous}"
+					enabled="{= ${view>/page} > 1 }"
+					press=".onPrev"/>
+				<Text
+					class="sapUiSmallMarginBeginEnd"
+					text="{view>/pageInfoText}"/>
+				<Button
+					icon="sap-icon://navigation-right-arrow"
+					iconFirst="false"
+					text="{i18n>next}"
+					enabled="{= ${view>/page} &lt; ${view>/totalPages} }"
+					press=".onNext"/>
+			</OverflowToolbar>
+		</footer>
+	</Page>
+</mvc:View>

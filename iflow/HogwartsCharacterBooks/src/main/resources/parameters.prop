@@ -1,0 +1,9 @@
+#Externalized parameters for the HogwartsCharacterBooks iFlow
+#Base URL of the Hogwarts API
+HOGWARTS_BASE_URL=https://hogwarts-api.com/api
+#Gemini generateContent endpoint (model is part of the path)
+GEMINI_URL=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent
+#Gemini API key - store as a Secure Parameter in the tenant and reference it here
+GEMINI_API_KEY=
+#Address path exposed by the HTTPS sender adapter
+SENDER_PATH=/characters/*/books

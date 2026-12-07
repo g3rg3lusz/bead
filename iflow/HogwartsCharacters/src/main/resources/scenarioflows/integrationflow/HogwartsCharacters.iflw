@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+    xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+    xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+    xmlns:ifl="http:///com.sap.ifl.model/Ifl.xsd"
+    targetNamespace="http://www.sap.com/xi/XI">
+  <bpmn2:collaboration id="Collaboration_1" name="HogwartsCharacters">
+    <bpmn2:documentation id="doc_coll">Assignment flows 1-3: paged character list, name search, multi-house filter.</bpmn2:documentation>
+    <bpmn2:extensionElements>
+      <ifl:property><key>namespaceMapping</key><value></value></ifl:property>
+      <ifl:property><key>httpSessionHandling</key><value>None</value></ifl:property>
+    </bpmn2:extensionElements>
+
+    <bpmn2:participant id="Participant_Sender" ifl:type="EndpointSender" name="Frontend (SAPUI5)">
+      <bpmn2:extensionElements>
+        <ifl:property><key>enableBasicAuthentication</key><value>false</value></ifl:property>
+        <ifl:property><key>ifl:type</key><value>EndpointSender</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:participant>
+
+    <bpmn2:participant id="Participant_Hogwarts" ifl:type="EndpointRecevier" name="Hogwarts API">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ifl:type</key><value>EndpointRecevier</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:participant>
+
+    <bpmn2:participant id="Participant_Process" ifl:type="IntegrationProcess" name="Integration Process" processRef="Process_1">
+      <bpmn2:extensionElements/>
+    </bpmn2:participant>
+
+    <!-- Sender HTTPS adapter -->
+    <bpmn2:messageFlow id="MF_Sender" name="HTTPS" sourceRef="Participant_Sender" targetRef="StartEvent_1">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTPS</value></ifl:property>
+        <ifl:property><key>urlPath</key><value>{{SENDER_PATH}}</value></ifl:property>
+        <ifl:property><key>senderAuthType</key><value>RoleBased</value></ifl:property>
+        <ifl:property><key>Method</key><value>GET</value></ifl:property>
+        <ifl:property><key>TransportProtocol</key><value>HTTPS</value></ifl:property>
+        <ifl:property><key>MessageProtocol</key><value>None</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+
+    <!-- Receiver HTTP adapter to the Hogwarts API -->
+    <bpmn2:messageFlow id="MF_Hogwarts" name="HTTP" sourceRef="ServiceTask_FetchCharacters" targetRef="Participant_Hogwarts">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
+        <ifl:property><key>httpAddressWithoutQuery</key><value>{{HOGWARTS_BASE_URL}}/characters</value></ifl:property>
+        <ifl:property><key>httpRequestMethod</key><value>GET</value></ifl:property>
+        <ifl:property><key>httpQuery</key><value>page=1&amp;page_size=100${property.p_search_query}</value></ifl:property>
+        <ifl:property><key>TransportProtocol</key><value>HTTP</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+  </bpmn2:collaboration>
+
+  <bpmn2:process id="Process_1" name="Integration Process">
+    <bpmn2:startEvent id="StartEvent_1" name="Start">
+      <bpmn2:outgoing>Flow_Start_CM</bpmn2:outgoing>
+      <bpmn2:messageEventDefinition/>
+    </bpmn2:startEvent>
+
+    <!-- Content Modifier: read query params into properties -->
+    <bpmn2:callActivity id="CM_ReadParams" name="Read Query Params">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Enricher</value></ifl:property>
+        <ifl:property><key>bodyType</key><value>constant</value></ifl:property>
+        <ifl:property><key>propertyTable</key><value>
+          &lt;row&gt;&lt;name&gt;p_page&lt;/name&gt;&lt;type&gt;expression&lt;/type&gt;&lt;value&gt;${header.CamelHttpQuery.replaceAll('.*page=([^&amp;]*).*','$1')}&lt;/value&gt;&lt;/row&gt;
+          &lt;row&gt;&lt;name&gt;p_page_size&lt;/name&gt;&lt;type&gt;expression&lt;/type&gt;&lt;value&gt;${header.page_size}&lt;/value&gt;&lt;/row&gt;
+          &lt;row&gt;&lt;name&gt;p_search&lt;/name&gt;&lt;type&gt;expression&lt;/type&gt;&lt;value&gt;${header.search}&lt;/value&gt;&lt;/row&gt;
+          &lt;row&gt;&lt;name&gt;p_houses&lt;/name&gt;&lt;type&gt;expression&lt;/type&gt;&lt;value&gt;${header.houses}&lt;/value&gt;&lt;/row&gt;
+        </value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_Start_CM</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_CM_Fetch</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <!-- Request-Reply to the Hogwarts API (collects characters) -->
+    <bpmn2:serviceTask id="ServiceTask_FetchCharacters" name="Fetch Characters">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>ExternalCall</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_CM_Fetch</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_Fetch_Script</bpmn2:outgoing>
+    </bpmn2:serviceTask>
+
+    <!-- Groovy: search + house filter + pagination -->
+    <bpmn2:callActivity id="Script_Filter" name="Filter &amp; Paginate">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+        <ifl:property><key>script</key><value>processCharacters.groovy</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:incoming>Flow_Fetch_Script</bpmn2:incoming>
+      <bpmn2:outgoing>Flow_Script_End</bpmn2:outgoing>
+    </bpmn2:callActivity>
+
+    <bpmn2:endEvent id="EndEvent_1" name="End">
+      <bpmn2:incoming>Flow_Script_End</bpmn2:incoming>
+      <bpmn2:messageEventDefinition/>
+    </bpmn2:endEvent>
+
+    <bpmn2:sequenceFlow id="Flow_Start_CM" sourceRef="StartEvent_1" targetRef="CM_ReadParams"/>
+    <bpmn2:sequenceFlow id="Flow_CM_Fetch" sourceRef="CM_ReadParams" targetRef="ServiceTask_FetchCharacters"/>
+    <bpmn2:sequenceFlow id="Flow_Fetch_Script" sourceRef="ServiceTask_FetchCharacters" targetRef="Script_Filter"/>
+    <bpmn2:sequenceFlow id="Flow_Script_End" sourceRef="Script_Filter" targetRef="EndEvent_1"/>
+  </bpmn2:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1" name="Default Collaboration Diagram">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1">
+      <bpmndi:BPMNShape bpmnElement="Participant_Sender" id="S_Sender"><dc:Bounds height="60" width="100" x="40" y="120"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Participant_Hogwarts" id="S_Hogwarts"><dc:Bounds height="60" width="100" x="560" y="300"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Participant_Process" id="S_Process"><dc:Bounds height="200" width="640" x="180" y="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="StartEvent_1" id="S_Start"><dc:Bounds height="32" width="32" x="220" y="140"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="CM_ReadParams" id="S_CM"><dc:Bounds height="60" width="100" x="300" y="126"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="ServiceTask_FetchCharacters" id="S_Fetch"><dc:Bounds height="60" width="100" x="450" y="126"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="Script_Filter" id="S_Script"><dc:Bounds height="60" width="100" x="620" y="126"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape bpmnElement="EndEvent_1" id="S_End"><dc:Bounds height="32" width="32" x="770" y="140"/></bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn2:definitions>

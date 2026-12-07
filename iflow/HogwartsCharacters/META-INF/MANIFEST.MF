@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-SymbolicName: HogwartsCharacters; singleton:=true
+Bundle-Name: HogwartsCharacters
+Bundle-Version: 1.0.0
+SAP-BundleType: IntegrationFlow
+SAP-NodeType: IFLMAP
+SAP-RuntimeProfile: iflmap
+Import-Package: com.sap.gateway.ip.core.customdev.util
+Origin-Bundle-SymbolicName: HogwartsCharacters
+Origin-Bundle-Version: 1.0.0
+Origin-Bundle-Name: HogwartsCharacters

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Hogwarts Characters</title>
+
+	<!-- OpenUI5 from CDN (no build step required; needs internet at runtime) -->
+	<script
+		id="sap-ui-bootstrap"
+		src="https://sdk.openui5.org/resources/sap-ui-core.js"
+		data-sap-ui-theme="sap_horizon"
+		data-sap-ui-libs="sap.m,sap.ui.layout,sap.f"
+		data-sap-ui-compatVersion="edge"
+		data-sap-ui-async="true"
+		data-sap-ui-resourceroots='{"hogwarts": "./"}'
+		data-sap-ui-onInit="module:sap/ui/core/ComponentSupport">
+	</script>
+</head>
+<body class="sapUiBody">
+	<div
+		data-sap-ui-component
+		data-name="hogwarts"
+		data-id="container"
+		data-settings='{"id": "hogwarts"}'
+		style="height: 100%">
+	</div>
+</body>
+</html>
