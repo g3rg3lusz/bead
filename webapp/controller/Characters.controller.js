@@ -9,9 +9,8 @@ sap.ui.define([
 		formatter: formatter,
 
 		onInit: function () {
-			// View-local state model driving the whole screen.
 			this._oState = new JSONModel({
-				houses: [],        // filled from /api/meta
+				houses: [],
 				characters: [],
 				page: 1,
 				pageSize: "20",
@@ -35,10 +34,9 @@ sap.ui.define([
 				.then(function (meta) {
 					that._oState.setProperty("/houses", meta.houses || []);
 				})
-				.catch(function () { /* non-fatal; houses just stay empty */ });
+				.catch(function () {});
 		},
 
-		// Build the query string from current state and fetch a page.
 		_loadCharacters: function () {
 			var s = this._oState.getData();
 			var params = new URLSearchParams();
@@ -67,21 +65,17 @@ sap.ui.define([
 					that._oState.setProperty("/characters", []);
 					that._oState.setProperty("/total", 0);
 					that._oState.setProperty("/totalPages", 1);
-					// eslint-disable-next-line no-console
 					console.error("Failed to load characters", err);
 				})
 				.finally(function () { oList.setBusy(false); });
 		},
 
-		// i18n footer strings are built here (formatters have no access to the controller's models).
 		_updateFooterTexts: function () {
 			var bundle = this.getView().getModel("i18n").getResourceBundle();
 			var s = this._oState.getData();
 			this._oState.setProperty("/totalText", bundle.getText("totalRecords", [s.total || 0]));
 			this._oState.setProperty("/pageInfoText", bundle.getText("pageInfo", [s.page || 1, s.totalPages || 1]));
 		},
-
-		// --- event handlers -----------------------------------------------
 
 		onSearch: function (oEvent) {
 			this._oState.setProperty("/search", oEvent.getParameter("query") || "");
@@ -90,7 +84,6 @@ sap.ui.define([
 		},
 
 		onSearchLive: function (oEvent) {
-			// Debounce live typing.
 			var sValue = oEvent.getParameter("newValue") || "";
 			if (this._searchTimer) { clearTimeout(this._searchTimer); }
 			var that = this;

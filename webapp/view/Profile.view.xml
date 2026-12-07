@@ -13,7 +13,6 @@
 		showNavButton="true"
 		navButtonPress=".onBack">
 		<content>
-			<!-- Character header -->
 			<ObjectHeader
 				id="charHeader"
 				title="{view>/character/name}"
@@ -26,8 +25,6 @@
 						state="{path: 'view>/character/house', formatter: '.formatter.houseState'}"/>
 				</statuses>
 			</ObjectHeader>
-
-			<!-- Character details -->
 			<Panel headerText="{i18n>profileTitle}" class="sapUiResponsiveMargin" width="auto">
 				<form:SimpleForm editable="false" layout="ResponsiveGridLayout" columnsM="2" labelSpanM="4">
 					<Label text="{i18n>house}"/>
@@ -52,8 +49,6 @@
 					<Link text="{view>/character/wiki}" href="{view>/character/wiki}" target="_blank"/>
 				</form:SimpleForm>
 			</Panel>
-
-			<!-- Book appearances (Gemini -> Hogwarts /books) -->
 			<Panel headerText="{i18n>booksTitle}" class="sapUiResponsiveMargin" width="auto">
 				<MessageStrip
 					visible="{view>/booksError}"

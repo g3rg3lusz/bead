@@ -1,10 +1,3 @@
-/*
- * storeCharacterName.groovy
- * Integration Suite iFlow: HogwartsCharacterBooks (assignment flow 4), step after character lookup.
- *
- * Input body : Hogwarts API single-character response -> { data:{ name, ... } }  (or the object itself)
- * Output     : property p_character_name set to the character's name. Body unchanged.
- */
 import com.sap.gateway.ip.core.customdev.util.Message
 import groovy.json.JsonSlurper
 

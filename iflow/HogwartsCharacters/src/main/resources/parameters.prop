@@ -1,5 +1,2 @@
-#Externalized parameters for the HogwartsCharacters iFlow
-#Base URL of the Hogwarts API
 HOGWARTS_BASE_URL=https://hogwarts-api.com/api
-#Address path exposed by the HTTPS sender adapter
 SENDER_PATH=/characters

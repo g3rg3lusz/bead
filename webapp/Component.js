@@ -10,7 +10,6 @@ sap.ui.define([
 
 		init: function () {
 			UIComponent.prototype.init.apply(this, arguments);
-			// Initialize the router so hash-based navigation (list <-> profile) works.
 			this.getRouter().initialize();
 		}
 	});

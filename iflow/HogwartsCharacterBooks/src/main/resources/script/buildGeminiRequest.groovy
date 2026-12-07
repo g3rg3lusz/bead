@@ -1,14 +1,3 @@
-/*
- * buildGeminiRequest.groovy
- * Integration Suite iFlow: HogwartsCharacterBooks (assignment flow 4), step 1.
- *
- * Input    : property p_character_name (set earlier from the Hogwarts character lookup),
- *            property p_book_titles (JSON array of the 7 canonical book titles)
- * Output   : request body for the Gemini generateContent call, and the API key header.
- *
- * The API key is read from an EXTERNALIZED / SECURE PARAMETER ({{GEMINI_API_KEY}}) so it is
- * never hard-coded in the flow. See iflow/README.md for how to configure it.
- */
 import com.sap.gateway.ip.core.customdev.util.Message
 import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
@@ -33,8 +22,6 @@ Respond with ONLY a JSON array of the exact book titles from the list above in w
 
     message.setBody(JsonOutput.toJson(requestBody))
     message.setHeader('Content-Type', 'application/json')
-    // The HTTP receiver adapter adds the key header from the externalized parameter;
-    // this header is a fallback if you choose to set it in a Content Modifier instead.
     message.setHeader('x-goog-api-key', '{{GEMINI_API_KEY}}')
     return message
 }

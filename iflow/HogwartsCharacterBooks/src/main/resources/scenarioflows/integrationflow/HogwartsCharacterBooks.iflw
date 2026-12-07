@@ -6,7 +6,6 @@
     xmlns:ifl="http:///com.sap.ifl.model/Ifl.xsd"
     targetNamespace="http://www.sap.com/xi/XI">
   <bpmn2:collaboration id="Collaboration_1" name="HogwartsCharacterBooks">
-    <bpmn2:documentation id="doc_coll">Assignment flow 4: Gemini decides which books a character appears in, then the Hogwarts API supplies the book data.</bpmn2:documentation>
     <bpmn2:extensionElements/>
 
     <bpmn2:participant id="Participant_Sender" ifl:type="EndpointSender" name="Frontend (SAPUI5)"/>
@@ -14,7 +13,6 @@
     <bpmn2:participant id="Participant_Gemini" ifl:type="EndpointRecevier" name="Gemini API"/>
     <bpmn2:participant id="Participant_Process" ifl:type="IntegrationProcess" name="Integration Process" processRef="Process_1"/>
 
-    <!-- Sender HTTPS adapter: GET /characters/{id}/books -->
     <bpmn2:messageFlow id="MF_Sender" name="HTTPS" sourceRef="Participant_Sender" targetRef="StartEvent_1">
       <bpmn2:extensionElements>
         <ifl:property><key>ComponentType</key><value>HTTPS</value></ifl:property>
@@ -23,7 +21,6 @@
       </bpmn2:extensionElements>
     </bpmn2:messageFlow>
 
-    <!-- Receiver 1: look up the character (name) by id -->
     <bpmn2:messageFlow id="MF_Char" name="HTTP" sourceRef="ServiceTask_GetCharacter" targetRef="Participant_Hogwarts">
       <bpmn2:extensionElements>
         <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
@@ -32,7 +29,6 @@
       </bpmn2:extensionElements>
     </bpmn2:messageFlow>
 
-    <!-- Receiver 2: Gemini generateContent -->
     <bpmn2:messageFlow id="MF_Gemini" name="HTTP" sourceRef="ServiceTask_CallGemini" targetRef="Participant_Gemini">
       <bpmn2:extensionElements>
         <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
@@ -42,7 +38,6 @@
       </bpmn2:extensionElements>
     </bpmn2:messageFlow>
 
-    <!-- Receiver 3: fetch all books -->
     <bpmn2:messageFlow id="MF_Books" name="HTTP" sourceRef="ServiceTask_GetBooks" targetRef="Participant_Hogwarts">
       <bpmn2:extensionElements>
         <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
@@ -59,7 +54,6 @@
       <bpmn2:messageEventDefinition/>
     </bpmn2:startEvent>
 
-    <!-- Content Modifier: extract character id from the URL path, set p_book_titles constant -->
     <bpmn2:callActivity id="CM_Init" name="Init (id + book titles)">
       <bpmn2:extensionElements>
         <ifl:property><key>activityType</key><value>Enricher</value></ifl:property>
@@ -77,7 +71,6 @@
       <bpmn2:incoming>F1</bpmn2:incoming><bpmn2:outgoing>F2</bpmn2:outgoing>
     </bpmn2:serviceTask>
 
-    <!-- Groovy: store character name in p_character_name -->
     <bpmn2:callActivity id="Script_CharName" name="Store character name">
       <bpmn2:extensionElements>
         <ifl:property><key>activityType</key><value>Script</value></ifl:property>

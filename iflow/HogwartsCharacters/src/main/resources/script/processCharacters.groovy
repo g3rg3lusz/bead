@@ -1,16 +1,3 @@
-/*
- * processCharacters.groovy
- * Integration Suite iFlow: HogwartsCharacters (covers assignment flows 1-3).
- *
- * Input body : JSON from the Hogwarts API /characters call -> { data:[...], meta:{...} }
- *              (when a house filter is active the iFlow collects the FULL character set via a
- *               Looping Process Call before this step — see iflow/README.md)
- * Properties : p_page, p_page_size, p_search, p_houses (comma-separated, may be empty)
- * Output body: { data:[...], meta:{ page, page_size, total_pages, total_records, search, houses } }
- *
- * This mirrors server/hogwarts.js queryCharacters() so the local emulation and the real
- * iFlow produce identical results.
- */
 import com.sap.gateway.ip.core.customdev.util.Message
 import groovy.json.JsonSlurper
 import groovy.json.JsonOutput

@@ -6,7 +6,6 @@
 
 	<Page id="charactersPage" title="{i18n>charactersTitle}">
 		<content>
-			<!-- Filter bar: search, multi-house filter, page size -->
 			<OverflowToolbar class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop">
 				<SearchField
 					id="searchField"
@@ -34,8 +33,6 @@
 					<core:Item key="100" text="100"/>
 				</Select>
 			</OverflowToolbar>
-
-			<!-- Character list -->
 			<List
 				id="characterList"
 				items="{view>/characters}"
@@ -53,8 +50,6 @@
 					infoState="{path: 'view>house', formatter: '.formatter.houseState'}"/>
 			</List>
 		</content>
-
-		<!-- Pagination footer -->
 		<footer>
 			<OverflowToolbar>
 				<Text text="{view>/totalText}"/>

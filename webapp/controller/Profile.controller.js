@@ -40,13 +40,11 @@ sap.ui.define([
 					that._oState.setProperty("/character", res.data || {});
 				})
 				.catch(function (err) {
-					// eslint-disable-next-line no-console
 					console.error("Failed to load character", err);
 				})
 				.finally(function () { oPage.setBusy(false); });
 		},
 
-		// Flow 4: ask the backend (Gemini -> Hogwarts /books) for book appearances.
 		_loadBooks: function (sId) {
 			var that = this;
 			this._oState.setProperty("/books", []);

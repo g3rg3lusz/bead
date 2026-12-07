@@ -1,13 +1,3 @@
-/*
- * mapBooks.groovy
- * Integration Suite iFlow: HogwartsCharacterBooks (assignment flow 4), step 3 (final).
- *
- * Input body : Hogwarts API /books response -> { data:[ {title, author, cover, summary, ...}, ... ] }
- * Properties : p_appeared_titles (JSON array of titles from Gemini), p_character_name
- * Output body: { data:[ <full book objects the character appears in> ], meta:{ character, source } }
- *
- * Mirrors the title->book mapping in server/server.js.
- */
 import com.sap.gateway.ip.core.customdev.util.Message
 import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
